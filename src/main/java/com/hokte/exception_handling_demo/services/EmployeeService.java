@@ -1,5 +1,6 @@
 package com.hokte.exception_handling_demo.services;
 
+import com.hokte.exception_handling_demo.dto.EmpUpdateDto;
 import com.hokte.exception_handling_demo.exceptions.EmpAlreadyExistException;
 import com.hokte.exception_handling_demo.exceptions.NoSuchEmpExistException;
 import com.hokte.exception_handling_demo.models.Employee;
@@ -35,15 +36,20 @@ public class EmployeeService {
         return employeeRepo.save(employee);
     }
 
-    public Employee update(Employee employee, int id) {
+    public Employee update(EmpUpdateDto employee, int id) {
         Employee emp = employeeRepo.findById(id).orElse(null);
         if(emp==null)
             throw new NoSuchEmpExistException("Employee with id " + id + " not found");
         Employee duplicateName = employeeRepo.findByName(employee.getName()).orElse(null);
         if(duplicateName!=null)
             throw new EmpAlreadyExistException("Employee with name " + employee.getName() + " already exists");
-        emp.setName(employee.getName());
-        emp.setAge(employee.getAge());
+        if(employee.getName()==null && employee.getAge()==null){
+            throw new RuntimeException("Empty object now allowed for updation");
+        }
+        if(employee.getName()!=null)
+            emp.setName(employee.getName());
+        if(employee.getAge()!=null)
+            emp.setAge(employee.getAge());
         return employeeRepo.save(emp);
     }
 }
